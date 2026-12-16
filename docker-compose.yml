@@ -21,16 +21,27 @@ services:
     volumes:
       - orders_data:/var/lib/postgresql/data
 
-  inventory-db:
+  inventory-shard-0:
     image: postgres:16-alpine
     environment:
       POSTGRES_USER: lds_user
       POSTGRES_PASSWORD: lds_password
-      POSTGRES_DB: inventory_db
+      POSTGRES_DB: inventory_shard_0
     ports:
       - "5434:5432"
     volumes:
-      - inventory_data:/var/lib/postgresql/data
+      - inventory_shard0_data:/var/lib/postgresql/data
+
+  inventory-shard-1:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: lds_user
+      POSTGRES_PASSWORD: lds_password
+      POSTGRES_DB: inventory_shard_1
+    ports:
+      - "5436:5432"
+    volumes:
+      - inventory_shard1_data:/var/lib/postgresql/data
 
   payment-db:
     image: postgres:16-alpine
@@ -56,8 +67,10 @@ services:
       - KAFKA_ENABLE_KRAFT=yes
       - KAFKA_CFG_PROCESS_ROLES=broker,controller
       - KAFKA_CFG_NODE_ID=1
-      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,CONTROLLER://:9093
-      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092
+      - KAFKA_CFG_LISTENERS=PLAINTEXT://:9092,INTERNAL://:29092,CONTROLLER://:9093
+      - KAFKA_CFG_ADVERTISED_LISTENERS=PLAINTEXT://localhost:9092,INTERNAL://kafka:29092
+      - KAFKA_CFG_LISTENER_SECURITY_PROTOCOL_MAP=CONTROLLER:PLAINTEXT,PLAINTEXT:PLAINTEXT,INTERNAL:PLAINTEXT
+      - KAFKA_CFG_INTER_BROKER_LISTENER_NAME=INTERNAL
       - KAFKA_CFG_CONTROLLER_LISTENER_NAMES=CONTROLLER
       - KAFKA_CFG_CONTROLLER_QUORUM_VOTERS=1@kafka:9093
       - ALLOW_PLAINTEXT_LISTENER=yes
@@ -67,13 +80,22 @@ services:
   catalog-service:
     build: ./services/catalog
     ports:
-      - "8000:8000"
+      - "8010:8000"
     environment:
       - DATABASE_URL=postgresql://lds_user:lds_password@catalog-db:5432/catalog_db
       - REDIS_URL=redis://redis:6379/0
     depends_on:
       - catalog-db
       - redis
+
+  gateway:
+    image: nginx:alpine
+    ports:
+      - "8000:80"
+    volumes:
+      - ./gateway/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+    depends_on:
+      - catalog-service
 
   frontend:
     image: nginx:alpine
@@ -87,5 +109,6 @@ services:
 volumes:
   catalog_data:
   orders_data:
-  inventory_data:
+  inventory_shard0_data:
+  inventory_shard1_data:
   payment_data:

@@ -402,9 +402,9 @@
   </div>
 
   <script>
-    const CATALOG_API_URL = "http://localhost:8000";
-    // Когда поднимете orders-service (Kafka producer), укажите здесь его порт:
-    const ORDERS_API_URL = "http://localhost:8001";
+    const API_GATEWAY_URL = "http://localhost:8000/api";
+    const CATALOG_API_URL = `${API_GATEWAY_URL}/catalog`;
+    const ORDERS_API_URL = `${API_GATEWAY_URL}/orders`;
 
     let currentBgObjectUrl = null;
     let searchDebounceTimer = null;
