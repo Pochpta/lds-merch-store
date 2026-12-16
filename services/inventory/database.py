@@ -20,7 +20,6 @@ Base = declarative_base()
 
 
 def shard_for_sku(sku: str) -> int:
-    # Детерминированное шардирование по SKU: CRC32 % 2
     return zlib.crc32(sku.encode("utf-8")) % 2
 
 

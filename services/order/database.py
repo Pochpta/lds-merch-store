@@ -37,11 +37,9 @@ def ensure_partitioned_orders_table():
                 PRIMARY KEY (id, created_at)
             ) PARTITION BY RANGE (created_at);
         """))
-        # Default partition — гарантирует вставку при любых датах
         conn.execute(text("""
             CREATE TABLE IF NOT EXISTS orders_default PARTITION OF orders DEFAULT;
         """))
-        # Явные помесячные партиции на текущий и следующие 2 месяца
         now = datetime.now(timezone.utc)
         y, m = now.year, now.month
         for _ in range(3):

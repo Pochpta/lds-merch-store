@@ -49,7 +49,6 @@ def get_products(
     offset: int = Query(0, ge=0),
     db: Session = Depends(get_db),
 ):
-    # Ключ кэша зависит от всех параметров запроса
     cache_key = (
         f"catalog:products:{character_code}:{category_code}:{kind}:"
         f"{is_limited}:{q}:{sort_by}:{limit}:{offset}"

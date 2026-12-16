@@ -31,7 +31,7 @@ class Product(Base):
     name = Column(String(255), nullable=False)
     price_cents = Column(Integer, nullable=False)
     currency = Column(String(3), default="USD")
-    kind = Column(String(16), nullable=False, default="in_stock")  # in_stock | preorder
+    kind = Column(String(16), nullable=False, default="in_stock") 
     is_limited = Column(Boolean, default=False)
     status = Column(String(16), default="active")
     created_at = Column(DateTime, default=datetime.utcnow)

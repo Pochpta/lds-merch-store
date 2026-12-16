@@ -5,13 +5,11 @@ import models
 Base.metadata.create_all(bind=engine)
 db = SessionLocal()
 
-# Очищаем старые данные
 db.query(models.Product).delete()
 db.query(models.Character).delete()
 db.query(models.Category).delete()
 db.commit()
 
-# Персонажи
 xavier = models.Character(code="xavier", display_name="Xavier")
 zayne = models.Character(code="zayne", display_name="Zayne")
 rafayel = models.Character(code="rafayel", display_name="Rafayel")
@@ -21,7 +19,6 @@ valko = models.Character(code="valko", display_name="Valko")
 db.add_all([xavier, zayne, rafayel, sylus, caleb, valko])
 db.commit()
 
-# Категории
 badge = models.Category(code="badge", display_name="Badges")
 acrylic = models.Category(code="acrylic_stand", display_name="Acrylic Stands")
 plush = models.Category(code="plush", display_name="Plushies")
@@ -30,7 +27,7 @@ perfume = models.Category(code="perfume", display_name="Perfumes")
 db.add_all([badge, acrylic, plush, jewelry, perfume])
 db.commit()
 
-# Товары
+
 db.add_all([
     models.Product(
         sku="XAV-ACR-01",

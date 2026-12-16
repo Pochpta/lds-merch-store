@@ -424,7 +424,6 @@
         .replace(/'/g, "&#039;");
     }
 
-    // 1. Выбор локального фона из проводника
     document.getElementById("bgFileInput").addEventListener("change", (event) => {
       const file = event.target.files[0];
       if (!file) return;
@@ -443,7 +442,6 @@
       document.body.style.backgroundImage = 'var(--bg-overlay), url("./bg.jpg")';
     });
 
-    // 2. Загрузка справочников
     async function loadFilters() {
       const [charsRes, catsRes] = await Promise.all([
         fetch(`${CATALOG_API_URL}/characters`),
@@ -469,7 +467,6 @@
       });
     }
 
-    // 3. Индикатор Redis X-Cache
     function updateTelemetry(cacheHeader, elapsedMs) {
       const box = document.getElementById("cacheTelemetry");
       const label = document.getElementById("cacheStatus");
@@ -488,7 +485,6 @@
       latency.textContent = `${Math.round(elapsedMs)} ms`;
     }
 
-    // 4. Загрузка товаров
     async function loadProducts() {
       const params = new URLSearchParams();
       const q = document.getElementById("searchInput").value.trim();
@@ -548,7 +544,6 @@
         .join("");
     }
 
-    // 5. Отправка заказа + опрос статуса Saga
     async function createOrder(productId, sku, productName, priceCents, currency) {
       const box = document.getElementById("orderStatusBox");
       const idempotencyKey = crypto.randomUUID
@@ -587,7 +582,6 @@
 
         if (!orderId) return;
 
-        // Опрашиваем статус заказа, чтобы увидеть переходы Saga
         for (let i = 0; i < 6; i++) {
           await new Promise((r) => setTimeout(r, 1000));
           const pollRes = await fetch(`${ORDERS_API_URL}/orders/${orderId}`);
@@ -610,7 +604,6 @@
       }
     }
 
-    // Привязка фильтров
     document.getElementById("searchInput").addEventListener("input", () => {
       clearTimeout(searchDebounceTimer);
       searchDebounceTimer = setTimeout(loadProducts, 250);
@@ -622,7 +615,6 @@
       }
     );
 
-    // Первый запуск
     loadFilters()
       .then(loadProducts)
       .catch((err) => {
