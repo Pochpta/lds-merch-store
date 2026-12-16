@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Love and Deepspace — Merch Store</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:opsz,wght@6..96,500;6..96,700&family=Caveat+Brush&family=Inter:wght@400;500;600&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* Если захотите подключить свой локальный файл шрифта, положите его
+       в frontend/custom-font.ttf и раскомментируйте блок ниже:
+    @font-face {
+      font-family: "CustomTitleFont";
+      src: url("./custom-font.ttf") format("truetype");
+      font-weight: 700;
+      font-display: swap;
+    }
+    */
+
+    :root {
+      --bg-overlay: linear-gradient(rgba(8, 10, 20, 0.52), rgba(8, 10, 20, 0.84));
+      --card-bg: rgba(16, 20, 34, 0.74);
+      --card-hover: rgba(24, 30, 50, 0.86);
+      --border: rgba(255, 255, 255, 0.15);
+      --text-main: #f5f7fc;
+      --text-muted: rgba(245, 247, 252, 0.72);
+      --accent: #cdb4ff;
+      --hit: #4ade80;
+      --miss: #fbbf24;
+      --error: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", sans-serif;
+      color: var(--text-main);
+      background-color: #090c16;
+      /* Постоянный фон: просто положите свою картинку в frontend/bg.jpg */
+      background-image: var(--bg-overlay), url("./bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-attachment: fixed;
+      background-repeat: no-repeat;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 40px 24px 72px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 32px;
+    }
+
+    /* Заголовок в стиле логотипа с первого скриншота */
+    .lds-logo {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 0 0 14px;
+      user-select: none;
+      text-shadow: 0 6px 28px rgba(0, 0, 0, 0.65);
+    }
+
+    .lds-logo__love {
+      font-family: "Caveat Brush", cursive;
+      font-size: clamp(3.6rem, 8vw, 6.2rem);
+      line-height: 0.84;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      transform: rotate(-4deg);
+      margin-bottom: 6px;
+    }
+
+    .lds-logo__and {
+      font-family: "Bodoni Moda", serif;
+      font-size: clamp(1.1rem, 2.2vw, 1.65rem);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.38em;
+      padding-left: 0.38em;
+      transform: scaleY(1.22);
+      margin-bottom: 6px;
+    }
+
+    .lds-logo__deepspace {
+      font-family: "Bodoni Moda", serif;
+      font-size: clamp(1.7rem, 3.8vw, 2.9rem);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.32em;
+      padding-left: 0.32em;
+      transform: scaleY(1.25);
+    }
+
+    .subtitle {
+      margin: 0 0 20px;
+      color: var(--text-muted);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+    }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      color: #fff;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: background 0.2s, border-color 0.2s;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.32);
+    }
+
+    .telemetry {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: rgba(10, 14, 26, 0.72);
+      backdrop-filter: blur(10px);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+
+    .cache-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--text-muted);
+    }
+
+    .cache-hit .cache-dot { background: var(--hit); }
+    .cache-hit .cache-label { color: var(--hit); font-weight: 600; }
+
+    .cache-miss .cache-dot { background: var(--miss); }
+    .cache-miss .cache-label { color: var(--miss); font-weight: 600; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 28px;
+    }
+
+    .controls input[type="text"],
+    .controls select {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      color: #fff;
+      backdrop-filter: blur(12px);
+      font-size: 0.94rem;
+      outline: none;
+    }
+
+    .controls input[type="text"]::placeholder {
+      color: var(--text-muted);
+    }
+
+    .controls select option {
+      background: #121626;
+      color: #fff;
+    }
+
+    .checkbox-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 20px;
+    }
+
+    .card {
+      padding: 20px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: var(--card-bg);
+      backdrop-filter: blur(14px);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: transform 0.2s, background 0.2s, border-color 0.2s;
+    }
+
+    .card:hover {
+      transform: translateY(-3px);
+      background: var(--card-hover);
+      border-color: rgba(205, 180, 255, 0.45);
+    }
+
+    .badges {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(205, 180, 255, 0.16);
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .badge--limited {
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+    }
+
+    .card h3 {
+      margin: 2px 0 0;
+      font-size: 1.12rem;
+      line-height: 1.35;
+    }
+
+    .meta {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .card-footer {
+      margin-top: auto;
+      padding-top: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .price {
+      font-size: 1.22rem;
+      font-weight: 600;
+    }
+
+    .btn-order {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #121024;
+      font-weight: 600;
+      font-size: 0.86rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+
+    .btn-order:hover {
+      opacity: 0.92;
+      transform: scale(1.02);
+    }
+
+    .status-box {
+      margin-top: 28px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: rgba(12, 16, 28, 0.84);
+      backdrop-filter: blur(12px);
+      display: none;
+      font-size: 0.92rem;
+      line-height: 1.5;
+    }
+
+    .status-box.visible {
+      display: block;
+    }
+
+    .status-box pre {
+      margin: 10px 0 0;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(0, 0, 0, 0.35);
+      overflow-x: auto;
+      font-size: 0.82rem;
+      color: #dbeafe;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      border-radius: 16px;
+      border: 1px dashed var(--border);
+      background: var(--card-bg);
+      color: var(--text-muted);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1 class="lds-logo" aria-label="Love and Deepspace">
+        <span class="lds-logo__love">LOVE</span>
+        <span class="lds-logo__and">AND</span>
+        <span class="lds-logo__deepspace">DEEPSPACE</span>
+      </h1>
+      <p class="subtitle">Official Merch Store — Distributed Catalog</p>
+
+      <div class="toolbar">
+        <label class="btn-ghost">
+          Выбрать фон из проводника
+          <input type="file" id="bgFileInput" accept="image/*" hidden />
+        </label>
+
+        <button type="button" class="btn-ghost" id="resetBgBtn">
+          Сбросить фон (bg.jpg)
+        </button>
+
+        <div class="telemetry" id="cacheTelemetry">
+          <span class="cache-dot"></span>
+          <span>Redis: <span class="cache-label" id="cacheStatus">—</span></span>
+          <span>•</span>
+          <span id="latencyLabel">0 ms</span>
+        </div>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input type="text" id="searchInput" placeholder="Поиск по названию..." />
+
+      <select id="characterSelect">
+        <option value="">Все персонажи</option>
+      </select>
+
+      <select id="categorySelect">
+        <option value="">Все категории</option>
+      </select>
+
+      <select id="kindSelect">
+        <option value="">Любой статус</option>
+        <option value="in_stock">In Stock</option>
+        <option value="preorder">Preorder</option>
+      </select>
+
+      <label class="checkbox-pill">
+        <input type="checkbox" id="limitedOnly" />
+        <span>Только Limited</span>
+      </label>
+
+      <select id="sortSelect">
+        <option value="created_at">Сначала новые</option>
+        <option value="price_asc">Цена: по возрастанию</option>
+        <option value="price_desc">Цена: по убыванию</option>
+        <option value="name">По алфавиту</option>
+      </select>
+    </div>
+
+    <main class="grid" id="productsGrid"></main>
+
+    <section class="status-box" id="orderStatusBox"></section>
+  </div>
+
+  <script>
+    const CATALOG_API_URL = "http://localhost:8000";
+    // Когда поднимете orders-service (Kafka producer), укажите здесь его порт:
+    const ORDERS_API_URL = "http://localhost:8001";
+
+    let currentBgObjectUrl = null;
+    let searchDebounceTimer = null;
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // 1. Выбор локального фона из папки «Загрузки» через проводник
+    document.getElementById("bgFileInput").addEventListener("change", (event) => {
+      const file = event.target.files[0];
+      if (!file) return;
+      if (currentBgObjectUrl) URL.revokeObjectURL(currentBgObjectUrl);
+      currentBgObjectUrl = URL.createObjectURL(file);
+      document.body.style.backgroundImage =
+        `var(--bg-overlay), url("${currentBgObjectUrl}")`;
+    });
+
+    document.getElementById("resetBgBtn").addEventListener("click", () => {
+      if (currentBgObjectUrl) {
+        URL.revokeObjectURL(currentBgObjectUrl);
+        currentBgObjectUrl = null;
+      }
+      document.getElementById("bgFileInput").value = "";
+      document.body.style.backgroundImage = 'var(--bg-overlay), url("./bg.jpg")';
+    });
+
+    // 2. Загрузка справочников (персонажи и категории)
+    async function loadFilters() {
+      const [charsRes, catsRes] = await Promise.all([
+        fetch(`${CATALOG_API_URL}/characters`),
+        fetch(`${CATALOG_API_URL}/categories`),
+      ]);
+      const characters = await charsRes.json();
+      const categories = await catsRes.json();
+
+      const charSelect = document.getElementById("characterSelect");
+      characters.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.code;
+        opt.textContent = c.display_name;
+        charSelect.appendChild(opt);
+      });
+
+      const catSelect = document.getElementById("categorySelect");
+      categories.forEach((c) => {
+        const opt = document.createElement("option");
+        opt.value = c.code;
+        opt.textContent = c.display_name;
+        catSelect.appendChild(opt);
+      });
+    }
+
+    // 3. Обновление индикатора Redis X-Cache (HIT / MISS) и latency
+    function updateTelemetry(cacheHeader, elapsedMs) {
+      const box = document.getElementById("cacheTelemetry");
+      const label = document.getElementById("cacheStatus");
+      const latency = document.getElementById("latencyLabel");
+
+      box.classList.remove("cache-hit", "cache-miss");
+      if (cacheHeader === "HIT") {
+        box.classList.add("cache-hit");
+        label.textContent = "HIT";
+      } else if (cacheHeader === "MISS") {
+        box.classList.add("cache-miss");
+        label.textContent = "MISS";
+      } else {
+        label.textContent = "N/A";
+      }
+      latency.textContent = `${Math.round(elapsedMs)} ms`;
+    }
+
+    // 4. Загрузка и рендер товаров
+    async function loadProducts() {
+      const params = new URLSearchParams();
+      const q = document.getElementById("searchInput").value.trim();
+      const character = document.getElementById("characterSelect").value;
+      const category = document.getElementById("categorySelect").value;
+      const kind = document.getElementById("kindSelect").value;
+      const limitedOnly = document.getElementById("limitedOnly").checked;
+      const sortBy = document.getElementById("sortSelect").value;
+
+      if (q) params.set("q", q);
+      if (character) params.set("character_code", character);
+      if (category) params.set("category_code", category);
+      if (kind) params.set("kind", kind);
+      if (limitedOnly) params.set("is_limited", "true");
+      if (sortBy) params.set("sort_by", sortBy);
+
+      const started = performance.now();
+      const res = await fetch(`${CATALOG_API_URL}/products?${params.toString()}`);
+      const products = await res.json();
+      const elapsed = performance.now() - started;
+
+      updateTelemetry(res.headers.get("X-Cache"), elapsed);
+
+      const grid = document.getElementById("productsGrid");
+      if (!products.length) {
+        grid.innerHTML = `<div class="empty-state">По выбранным фильтрам товары не найдены.</div>`;
+        return;
+      }
+
+      grid.innerHTML = products
+        .map((p) => {
+          const priceFormatted = (p.price_cents / 100).toFixed(2);
+          const kindLabel = p.kind === "preorder" ? "Preorder" : "In stock";
+          const btnText = p.kind === "preorder" ? "Предзаказ" : "Купить";
+
+          return `
+            <article class="card">
+              <div class="badges">
+                <span class="badge">${kindLabel}</span>
+                ${p.is_limited ? '<span class="badge badge--limited">Limited</span>' : ""}
+              </div>
+              <h3>${escapeHtml(p.name)}</h3>
+              <div class="meta">SKU: ${escapeHtml(p.sku)}</div>
+              <div class="card-footer">
+                <div class="price">$${priceFormatted} ${escapeHtml(p.currency)}</div>
+                <button
+                  type="button"
+                  class="btn-order"
+                  onclick='createOrder(${JSON.stringify(p.id)}, ${JSON.stringify(p.sku)}, ${JSON.stringify(p.name)})'
+                >
+                  ${btnText}
+                </button>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+    }
+
+    // 5. Отправка заказа в будущий orders-service (с Idempotency Key)
+    async function createOrder(productId, sku, productName) {
+      const box = document.getElementById("orderStatusBox");
+      const idempotencyKey = crypto.randomUUID
+        ? crypto.randomUUID()
+        : `key-${Date.now()}-${Math.random().toString(16).slice(2)}`;
+
+      const payload = {
+        product_id: productId,
+        sku,
+        quantity: 1,
+        idempotency_key: idempotencyKey,
+      };
+
+      box.classList.add("visible");
+      box.innerHTML = `Отправка заказа на <strong>${escapeHtml(productName)}</strong> в <code>${ORDERS_API_URL}/orders</code>...`;
+
+      try {
+        const res = await fetch(`${ORDERS_API_URL}/orders`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "Idempotency-Key": idempotencyKey,
+          },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        box.innerHTML = `
+          <div><strong>Ответ orders-service (${res.status}):</strong></div>
+          <pre>${escapeHtml(JSON.stringify(data, null, 2))}</pre>
+        `;
+      } catch (err) {
+        box.innerHTML = `
+          <div><strong><code>orders-service</code> пока не запущен на <code>${ORDERS_API_URL}</code>.</strong></div>
+          <div>Когда сервис будет готов, фронтенд автоматически отправит этот запрос с <code>Idempotency-Key</code> (далее событие уйдёт в Kafka):</div>
+          <pre>${escapeHtml(JSON.stringify(payload, null, 2))}</pre>
+        `;
+      }
+    }
+
+    // Привязка фильтров
+    document.getElementById("searchInput").addEventListener("input", () => {
+      clearTimeout(searchDebounceTimer);
+      searchDebounceTimer = setTimeout(loadProducts, 250);
+    });
+
+    ["characterSelect", "categorySelect", "kindSelect", "limitedOnly", "sortSelect"].forEach(
+      (id) => {
+        document.getElementById(id).addEventListener("change", loadProducts);
+      }
+    );
+
+    // Первый запуск
+    loadFilters()
+      .then(loadProducts)
+      .catch((err) => {
+        document.getElementById("productsGrid").innerHTML = `
+          <div class="empty-state">
+            Не удалось подключиться к <code>${CATALOG_API_URL}</code>.<br />
+            Проверьте, что запущены контейнеры <code>catalog-service</code> и выполнена команда <code>seed.py</code>.
+          </div>
+        `;
+        console.error(err);
+      });
+  </script>
+</body>
+</html>
